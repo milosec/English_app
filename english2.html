@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pierce Exam Master (iPad Fix)</title>
+    <style>
+        :root {
+            --primary: #003366;
+            /* Pierce Blue */
+            --secondary: #d32f2f;
+            /* Alert Red */
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #333;
+            --success: #2e7d32;
+            --error: #c62828;
+            --info: #e3f2fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            /* Removes grey tap box on iOS */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            /* Fallback */
+            height: 100dvh;
+            /* iOS Dynamic Height */
+            overflow: hidden;
+        }
+
+        /* Sidebar (Desktop) */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            -webkit-overflow-scrolling: touch;
+            /* Smooth scroll iOS */
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #bdc3c7;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 15px;
+            /* Larger touch target */
+            width: 100%;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .menu-btn.active {
+            background: var(--secondary);
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            -webkit-overflow-scrolling: touch;
+            /* Smooth scroll iOS */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            padding-bottom: 50px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 3px solid var(--secondary);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .study-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .example-box {
+            background: #f8f9fa;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        /* Quiz UI */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            color: #7f8c8d;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            color: #444;
+            width: 100%;
+            /* Fix for iOS tap delay */
+            touch-action: manipulation;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #f4f8fb;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            font-size: 1rem;
+            line-height: 1.5;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .feedback.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 25px;
+            float: right;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+
+        .action-btn:hover {
+            background: #0d47a1;
+        }
+
+        /* IPAD & MOBILE OPTIMIZATIONS */
+        @media (max-width: 1024px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow-y: auto;
+                /* Allow full page scrolling */
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                /* Limit menu height on mobile */
+                padding: 15px;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            }
+
+            .main {
+                padding: 15px;
+                height: auto;
+                overflow: visible;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Stack options on iPad/Mobile */
+
+            .logo {
+                font-size: 1.2rem;
+                margin-bottom: 10px;
+                padding-bottom: 10px;
+            }
+
+            .menu-btn {
+                padding: 12px;
+                margin-bottom: 4px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo">🏛️ Pierce Master</div>
+        <div class="category-header">Grammar Topics</div>
+        <div id="nav-grammar"></div>
+        <div class="category-header">Vocabulary Topics</div>
+        <div id="nav-vocab"></div>
+    </div>
+
+    <div class="main">
+        <div class="container">
+
+            <div id="welcome-screen" class="card">
+                <h2>Welcome Student!</h2>
+                <p>This app helps you master the <strong>Pierce Entrance Exam</strong> syllabus.</p>
+                <p><strong>Instructions:</strong></p>
+                <ol>
+                    <li>Tap a topic in the menu (Top or Left).</li>
+                    <li><strong>Read the Rules:</strong> Review the summary first.</li>
+                    <li><strong>Start Quiz:</strong> Practice with 250+ questions.</li>
+                </ol>
+                <p>Tap a topic to start!</p>
+            </div>
+
+            <div id="study-screen" class="card" style="display:none;">
+                <h2 id="study-title">Topic Title</h2>
+                <div id="study-content" class="study-content"></div>
+                <button class="action-btn" onclick="startQuiz()">Start Quiz ➝</button>
+            </div>
+
+            <div id="quiz-screen" class="card" style="display:none;">
+                <div class="stats-bar">
+                    <span id="quiz-topic-title">Topic</span>
+                    <span id="score-box">Score: 0</span>
+                </div>
+
+                <div style="font-size:0.85rem; color:#999; margin-bottom:10px;" id="q-counter">Question 1</div>
+                <div class="question-text" id="q-text"></div>
+                <div class="options-grid" id="opt-grid"></div>
+
+                <div class="feedback" id="feedback-box"></div>
+                <button class="action-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Next Question
+                    ➝</button>
+            </div>
+
+            <div id="result-screen" class="card" style="display:none; text-align:center;">
+                <h2>Topic Finished!</h2>
+                <p style="font-size:1.5rem; margin:20px 0;">Final Score: <strong id="final-score"></strong></p>
+                <p id="result-msg" style="color:#666;"></p>
+                <button class="action-btn" style="float:none; display:inline-block;" onclick="location.reload()">Back to
+                    Menu</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        //  DATABASE
+        // ============================================
+
+        const database = {
+            tenses: {
+                title: "1. Tenses (All)",
+                type: "grammar",
+                summary: `
+                <h3>⏱️ Quick Summary</h3>
+                <p><strong>Present Simple vs Continuous:</strong> Use Simple for habits (<em>"I play tennis every Sunday"</em>). Use Continuous for now/future plans (<em>"I am playing tennis now"</em>).</p>
+                <p><strong>Past Simple vs Continuous:</strong> Use Simple for finished actions (<em>"I ate pizza"</em>). Use Continuous for actions in progress (<em>"I was eating when..."</em>).</p>
+                <p><strong>Present Perfect:</strong> Recent actions or experiences (<em>"I have lost my keys"</em>).</p>
+                <p><strong>Future:</strong> <strong>Will</strong> (prediction), <strong>Going to</strong> (evidence).</p>
+                <div class="example-box">
+                    <strong>Tip:</strong> Stative Verbs (know, like, understand) NEVER take -ing!
+                </div>
+            `,
+                questions: [
+                    // PIERCE EXAM QUESTIONS
+                    { q: "The train ______ at 9:00 PM tonight.", options: ["leaves", "is leaving", "will leave", "leave"], ans: 0, expl: "[Exam 2024] Timetables use Present Simple." },
+                    { q: "Look at that eagle! It ______ away in a few moments!", options: ["is going to fly", "will have flown", "is flying", "flies"], ans: 0, expl: "[Exam 2024] Prediction based on visible evidence -> Going to." },
+                    { q: "According to the weather forecast, there ______ a rainstorm.", options: ["is about to be", "will be", "is predicted to be", "was going to be"], ans: 1, expl: "[Exam 2024] Forecasts use Will." },
+                    { q: "Mmm! The cake in the oven ______ great!", options: ["is smelling", "smells", "has been smelling", "was smelling"], ans: 1, expl: "[Exam 2024] Stative verb 'Smell'." },
+                    { q: "When we lived near the beach, we ______ swim every day.", options: ["can", "should", "would", "have to"], ans: 2, expl: "[Exam 2024] Past habit -> Would." },
+                    { q: "Recently, I ______ of trying out this new app.", options: ["have been thinking", "am thinking", "thought", "had thought"], ans: 0, expl: "[Exam 2024] 'Recently' -> Pres. Perfect Continuous." },
+                    { q: "Peter ______ for the tournament for over a year.", options: ["had been training", "was training", "has been training", "has been trained"], ans: 2, expl: "[Exam 2024] Duration -> Pres. Perfect Continuous." },
+                    { q: "Beatrice came home and ______ tired because she ______ camping.", options: ["goes / was going", "felt / was gone", "fell / has gone", "went / had gone"], ans: 3, expl: "[Exam 2024] Past Perf happened before Past Simple." },
+                    { q: "She ______ to the supermarket. (She is not here)", options: ["has been", "had been", "has gone", "had gone"], ans: 2, expl: "[Exam 2023] Has gone = Went and hasn't returned." },
+                    { q: "What ______ at 8 o'clock last night?", options: ["did you do", "were you doing", "you did", "had you done"], ans: 1, expl: "[Exam 2023] Specific past time -> Past Continuous." },
+                    { q: "When Jane was three, she ______ play computer games.", options: ["didn't use to", "used to", "never used", "wasn't used to"], ans: 0, expl: "[Exam 2023] Negative past habit -> Didn't use to." },
+                    { q: "How long ______ you ______ Peter?", options: ["are knowing", "do... know", "did... know", "have... known"], ans: 3, expl: "[Exam 2021] 'Know' is stative + Duration." },
+
+                    // PRACTICE QUESTIONS
+                    { q: "Quiet please! I ______ to listen to the news.", options: ["try", "am trying", "tried", "have tried"], ans: 1, expl: "Action happening NOW -> Present Continuous." },
+                    { q: "Water ______ at 100 degrees Celsius.", options: ["boils", "is boiling", "boil", "boiled"], ans: 0, expl: "Scientific fact -> Present Simple." },
+                    { q: "He usually ______ to school by bus.", options: ["goes", "is going", "go", "gone"], ans: 0, expl: "Habit (usually) -> Present Simple." },
+                    { q: "Look! The bus ______.", options: ["comes", "is coming", "came", "has come"], ans: 1, expl: "Action happening now (Look!) -> Present Continuous." },
+                    { q: "I ______ what you mean.", options: ["am understanding", "understand", "understood", "have understood"], ans: 1, expl: "Stative verb 'Understand' -> Simple Present." },
+                    { q: "It ______ when I woke up this morning.", options: ["rained", "was raining", "rains", "had rained"], ans: 1, expl: "Background action in progress -> Past Continuous." },
+                    { q: "We ______ football yesterday afternoon.", options: ["played", "were playing", "play", "have played"], ans: 0, expl: "Finished action at specific time -> Past Simple." },
+                    { q: "I ______ my keys. I can't find them.", options: ["lost", "have lost", "lose", "am losing"], ans: 1, expl: "Result is important now -> Present Perfect." },
+                    { q: "She ______ to Paris in 2019.", options: ["went", "has gone", "goes", "was going"], ans: 0, expl: "Specific past time (2019) -> Past Simple." },
+                    { q: "I think it ______ rain later.", options: ["will", "is going to", "is raining", "rains"], ans: 0, expl: "Prediction/Opinion -> Will." },
+                    { q: "Look at those clouds! It ______ rain.", options: ["will", "is going to", "rains", "raining"], ans: 1, expl: "Evidence -> Going to." },
+                    { q: "When I arrived, the train ______ already left.", options: ["has", "had", "was", "did"], ans: 1, expl: "Past Perfect (Before past action)." },
+                    { q: "I ______ play tennis, but now I play football.", options: ["used to", "use to", "was used to", "would"], ans: 0, expl: "Past habit that changed -> Used to." },
+                    { q: "She ______ never ______ sushi before that night.", options: ["has / eaten", "had / eaten", "did / eat", "was / eating"], ans: 1, expl: "Past Perfect (Before that night)." }
+                ]
+            },
+            modals: {
+                title: "2. Modals & Conditionals",
+                type: "grammar",
+                summary: `
+                <h3>📝 Rules Breakdown</h3>
+                <p><strong>Must vs Have to:</strong> 'Must' is for strong feelings. 'Have to' is for rules.</p>
+                <p><strong>Can't vs Mustn't:</strong> 'Can't' means impossible. 'Mustn't' means forbidden.</p>
+                <p><strong>Conditionals:</strong></p>
+                <ul>
+                    <li><strong>0:</strong> Fact (If + Pres, Pres).</li>
+                    <li><strong>1st:</strong> Future (If + Pres, Will).</li>
+                    <li><strong>2nd:</strong> Imaginary (If + Past, Would).</li>
+                </ul>
+                <div class="example-box">
+                    <strong>Trick:</strong> "Unless" means "If... not".
+                </div>
+            `,
+                questions: [
+                    { q: "Linda ______ away on holiday. I haven't seen her car.", options: ["must be", "can't be", "shouldn't be", "might not be"], ans: 0, expl: "[Exam 2024] Deduction (Sure it's true)." },
+                    { q: "The doctor told me I ______ eat less meat.", options: ["shouldn't", "ought to", "need", "won't"], ans: 1, expl: "[Exam 2024] Advice -> Ought to." },
+                    { q: "Let's go to the cinema, ______ we?", options: ["could", "will", "wouldn't", "shall"], ans: 3, expl: "[Exam 2024] Tag for 'Let's' -> Shall we?" },
+                    { q: "If I ______ a good student, I would want to become an astronaut.", options: ["were", "am", "have been", "had been"], ans: 0, expl: "[Exam 2024] 2nd Conditional -> If I were." },
+                    { q: "Will you buy me the bicycle if I ______ really well?", options: ["do", "had done", "will do", "have done"], ans: 0, expl: "[Exam 2024] 1st Conditional." },
+                    { q: "It's too early! He ______ be awake yet.", options: ["mustn't be", "couldn't be", "can't be", "may not be"], ans: 3, expl: "[Exam 2023] Possibility -> May not be." },
+                    { q: "I won't help you ______ you tell me the truth.", options: ["if", "unless", "provided", "when"], ans: 1, expl: "[Exam 2023] Unless = If not." },
+                    { q: "What ______ if you had the power?", options: ["will you do", "would you do", "do you do", "did you do"], ans: 1, expl: "[Exam 2023] 2nd Conditional." },
+                    { q: "We ______ wake up early on Sundays; no school.", options: ["mustn't", "didn't have to", "needn't", "shouldn't"], ans: 2, expl: "[Exam 2022] Lack of obligation -> Needn't." },
+                    { q: "You ______ touch that! It's dangerous.", options: ["don't have to", "mustn't", "shouldn't", "needn't"], ans: 1, expl: "[Exam] Prohibition -> Mustn't." },
+                    { q: "I ______ ride a bike when I was four.", options: ["can", "could", "should", "might"], ans: 1, expl: "Past ability -> Could." },
+                    { q: "We ______ buy bread; we have plenty.", options: ["mustn't", "don't have to", "can't", "shouldn't"], ans: 1, expl: "Don't have to = Not necessary." },
+                    { q: "He ______ be rich. He owns three Ferraris.", options: ["must", "can", "should", "needs"], ans: 0, expl: "Logical deduction -> Must." },
+                    { q: "Drivers ______ stop at red lights.", options: ["could", "must", "may", "might"], ans: 1, expl: "Law/Rule -> Must." },
+                    { q: "______ we go to the cinema?", options: ["Will", "Shall", "Must", "Ought"], ans: 1, expl: "Suggestion -> Shall we?" },
+                    { q: "If it rains tomorrow, we ______ inside.", options: ["stay", "will stay", "stayed", "would stay"], ans: 1, expl: "1st Conditional -> Will." },
+                    { q: "If I ______ you, I would study harder.", options: ["was", "am", "were", "be"], ans: 2, expl: "2nd Conditional -> If I were." }
+                ]
+            },
+            essentials: {
+                title: "3. Grammar Essentials",
+                type: "grammar",
+                summary: `
+                <h3>📚 Essential Rules</h3>
+                <p><strong>Quantifiers:</strong> <strong>Some</strong> (positive), <strong>Any</strong> (negative/question). <strong>Much</strong> (uncountable), <strong>Many</strong> (countable).</p>
+                <p><strong>Relatives:</strong> <strong>Who</strong> (people), <strong>Which</strong> (things), <strong>Whose</strong> (possession).</p>
+                <p><strong>Tags:</strong> Positive sentence -> Negative tag.</p>
+                <div class="example-box">
+                    <strong>Mistake:</strong> "I have a few money." ❌<br>
+                    <strong>Correct:</strong> "I have a little money." ✅
+                </div>
+            `,
+                questions: [
+                    { q: "Helen, ______ father is a dentist, is my friend.", options: ["whose", "that her", "who is", "of whom"], ans: 0, expl: "[Exam 2024] Possession -> Whose." },
+                    { q: "The news ______ good today.", options: ["are", "is", "would be", "were"], ans: 1, expl: "[Exam 2024] News is singular." },
+                    { q: "He stopped ______ when the teacher looked.", options: ["to talk", "talking", "the talk", "be talkative"], ans: 1, expl: "[Exam 2024] Stop + ing." },
+                    { q: "My parents let me ______ out late.", options: ["going", "to go", "go", "gone"], ans: 2, expl: "[Exam 2024] Let + Base Verb." },
+                    { q: "Wow! You have a new PlayStation, ______?", options: ["have you", "haven't you", "do you", "don't you"], ans: 3, expl: "[Exam 2023] Tag for 'Have'." },
+                    { q: "The photos ______ I am proud of are from Kenya.", options: ["of which", "who", "whose", "which"], ans: 3, expl: "[Exam 2023] Things -> Which." },
+                    { q: "Your mom works as a doctor, ______?", options: ["doesn't she", "didn't she", "isn't she", "hasn't she"], ans: 0, expl: "[Exam 2022] Works -> Doesn't she." },
+                    { q: "Our teacher, ______ name is Ms. Brown, is nice.", options: ["whom", "which", "whose", "that"], ans: 2, expl: "[Exam 2022] Possession -> Whose." },
+                    { q: "I have ______ friends.", options: ["a few", "a little", "much", "any"], ans: 0, expl: "Countable + Positive -> A few." },
+                    { q: "There is very ______ water left.", options: ["few", "little", "many", "some"], ans: 1, expl: "Uncountable + Negative -> Little." },
+                    { q: "How ______ money do you need?", options: ["many", "much", "few", "lot"], ans: 1, expl: "Money (Uncountable) -> Much." },
+                    { q: "This is the man ______ helped me.", options: ["who", "which", "whose", "where"], ans: 0, expl: "Person -> Who." },
+                    { q: "The book ______ is on the table is mine.", options: ["who", "which", "whose", "where"], ans: 1, expl: "Thing -> Which." },
+                    { q: "He is ______ than me.", options: ["taller", "tall", "tallest", "more tall"], ans: 0, expl: "Comparative -> Taller." },
+                    { q: "This is the ______ book I have ever read.", options: ["good", "better", "best", "goodest"], ans: 2, expl: "Superlative -> Best." },
+                    { q: "She sings ______.", options: ["good", "bad", "beautifully", "beautiful"], ans: 2, expl: "Adverb -> Beautifully." },
+                    { q: "You are coming, ______?", options: ["are you", "aren't you", "do you", "don't you"], ans: 1, expl: "Positive -> Negative Tag." },
+                    { q: "I need some ______.", options: ["advice", "advices", "piece of advices", "advise"], ans: 0, expl: "Advice is Uncountable." },
+                    { q: "Look at the ______ in the field.", options: ["sheeps", "sheep", "sheepes", "ships"], ans: 1, expl: "Sheep -> Sheep (Irregular)." }
+                ]
+            },
+            vocab: {
+                title: "4. Vocabulary",
+                type: "vocab",
+                summary: `
+                <h3>🗣️ Vocabulary Tips</h3>
+                <p><strong>Context:</strong> Look at the sentence carefully.</p>
+                <p><strong>Prepositions:</strong> <em>Good AT, Afraid OF, Interested IN.</em></p>
+                <div class="example-box">
+                    <strong>Trick:</strong> Dates (June 16th) take <strong>ON</strong>. Months (June) take <strong>IN</strong>.
+                </div>
+            `,
+                questions: [
+                    { q: "Steven is in the ______ fixing his bike.", options: ["bathroom", "garage", "attic", "study"], ans: 1, expl: "[Exam 2024] Bikes/Tools -> Garage." },
+                    { q: "We need fruit. Go to the ______.", options: ["fishmonger's", "confectioner's", "grocer's", "baker's"], ans: 2, expl: "[Exam 2024] Fruit/Veg -> Grocer's." },
+                    { q: "I hurt my ______ kicking the ball.", options: ["elbow", "shoulder", "palm", "ankle"], ans: 3, expl: "[Exam 2024] Kicking -> Ankle." },
+                    { q: "Our holiday starts on the ______ of June.", options: ["sixteenth", "seventeen", "two", "last"], ans: 0, expl: "[Exam 2024] Dates use ordinal numbers." },
+                    { q: "We went to the ______ to buy stamps.", options: ["bank", "post office", "library", "police station"], ans: 1, expl: "[Exam 2022] Stamps -> Post Office." },
+                    { q: "I am afraid ______ spiders.", options: ["of", "by", "for", "with"], ans: 0, expl: "[Exam 2022] Afraid OF." },
+                    { q: "The boat sank after hitting a ______.", options: ["wave", "coast", "rock", "beach"], ans: 2, expl: "[Exam 2021] Sinking hazard -> Rock." },
+                    { q: "What time shall we meet ______ the cinema?", options: ["at", "on", "in", "to"], ans: 0, expl: "Location -> AT." },
+                    { q: "She is very fond ______ animals.", options: ["in", "at", "of", "on"], ans: 2, expl: "Fond of = Likes." },
+                    { q: "It was ______ cold outside.", options: ["freezing", "boiling", "mild", "humid"], ans: 0, expl: "Very cold -> Freezing." },
+                    { q: "My uncle is a ______; he fixes cars.", options: ["mechanic", "plumber", "dentist", "architect"], ans: 0, expl: "Cars -> Mechanic." },
+                    { q: "______ your seatbelt.", options: ["Tie", "Fasten", "Do", "Lock"], ans: 1, expl: "Seatbelt -> Fasten." }
+                ]
+            }
+        };
+
+        // ============================================
+        //  APP LOGIC
+        // ============================================
+
+        const navGrammar = document.getElementById('nav-grammar');
+        const navVocab = document.getElementById('nav-vocab');
+
+        // Screens
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const studyScreen = document.getElementById('study-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let currentTopicTitle = "";
+
+        // Initialize
+        Object.keys(database).forEach(key => {
+            const item = database[key];
+            const btn = document.createElement('button');
+            btn.className = 'menu-btn';
+            btn.innerText = item.title;
+            btn.onclick = () => loadTopic(key, btn);
+
+            if (item.type === 'grammar') {
+                navGrammar.appendChild(btn);
+            } else {
+                navVocab.appendChild(btn);
+            }
+        });
+
+        function loadTopic(key, btn) {
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            welcomeScreen.style.display = 'none';
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+            studyScreen.style.display = 'block';
+
+            const data = database[key];
+            currentTopicTitle = data.title;
+            document.getElementById('study-title').innerText = data.title;
+            document.getElementById('study-content').innerHTML = data.summary;
+
+            // Prepare questions immediately
+            currentQuestions = shuffleArray([...data.questions]);
+        }
+
+        function startQuiz() {
+            studyScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+
+            currentIndex = 0;
+            score = 0;
+            document.getElementById('quiz-topic-title').innerText = currentTopicTitle;
+            updateStats();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                finishQuiz();
+                return;
+            }
+
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('q-counter').innerText = `Question ${currentIndex + 1} of ${currentQuestions.length}`;
+            document.getElementById('q-text').innerHTML = q.q;
+
+            const grid = document.getElementById('opt-grid');
+            grid.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, q, btn);
+                grid.appendChild(btn);
+            });
+
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.style.display = 'none';
+            fbBox.className = 'feedback';
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIdx, q, btn) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('feedback-box');
+
+            if (selectedIdx === q.ans) {
+                btn.classList.add('correct');
+                score++;
+                feedback.innerHTML = `✅ <strong>Correct!</strong><br>${q.expl}`;
+                feedback.classList.remove('error');
+            } else {
+                btn.classList.add('wrong');
+                allBtns[q.ans].classList.add('correct');
+                feedback.innerHTML = `❌ <strong>Incorrect.</strong><br>${q.expl}`;
+                feedback.classList.add('error');
+            }
+
+            feedback.style.display = 'block';
+            document.getElementById('next-btn').style.display = 'block';
+            updateStats();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            showQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('score-box').innerText = `Score: ${score} / ${currentQuestions.length}`;
+        }
+
+        function finishQuiz() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            document.getElementById('final-score').innerText = `${score} / ${currentQuestions.length}`;
+
+            const pct = (score / currentQuestions.length) * 100;
+            let msg = "";
+            if (pct >= 90) msg = "🏆 Amazing! You are ready for the exam!";
+            else if (pct >= 70) msg = "👍 Good job! Keep practicing.";
+            else msg = "📚 Review the summaries and try again.";
+            document.getElementById('result-msg').innerText = msg;
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+    </script>
+
+</body>
+
+</html>
